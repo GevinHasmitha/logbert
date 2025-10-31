@@ -87,6 +87,14 @@ def generate_train_valid(data_path, window_size=20, adaptive_window=True,
         logkey_seq_pairs += logkeys
         time_seq_pairs += times
 
+    # Pad sequences to the same length
+    if len(logkey_seq_pairs) > 0:
+        max_len = max(len(seq) for seq in logkey_seq_pairs)
+        logkey_seq_pairs = [np.pad(seq, (0, max_len - len(seq)), mode='constant', constant_values=0) 
+                           for seq in logkey_seq_pairs]
+        time_seq_pairs = [np.pad(seq, (0, max_len - len(seq)), mode='constant', constant_values=0) 
+                         for seq in time_seq_pairs]
+    
     logkey_seq_pairs = np.array(logkey_seq_pairs)
     time_seq_pairs = np.array(time_seq_pairs)
 

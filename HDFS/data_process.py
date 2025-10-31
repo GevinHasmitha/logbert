@@ -1,7 +1,7 @@
 import sys
-sys.path.append('../')
-
 import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 import re
 import json
 import pandas as pd
@@ -11,20 +11,20 @@ import numpy as np
 from logparser import Spell, Drain
 
 # get [log key, delta time] as input for deeplog
-input_dir  = os.path.expanduser('~/.dataset/hdfs/')
-output_dir = '../output/hdfs/'  # The output directory of parsing results
+input_dir  = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'dataset', 'hdfs'))
+output_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'output', 'hdfs'))
 log_file   = "HDFS.log"  # The input log file name
 
-log_structured_file = output_dir + log_file + "_structured.csv"
-log_templates_file = output_dir + log_file + "_templates.csv"
-log_sequence_file = output_dir + "hdfs_sequence.csv"
+log_structured_file = os.path.join(output_dir, log_file + "_structured.csv")
+log_templates_file = os.path.join(output_dir, log_file + "_templates.csv")
+log_sequence_file = os.path.join(output_dir, "hdfs_sequence.csv")
 
 def mapping():
     log_temp = pd.read_csv(log_templates_file)
     log_temp.sort_values(by = ["Occurrences"], ascending=False, inplace=True)
     log_temp_dict = {event: idx+1 for idx , event in enumerate(list(log_temp["EventId"])) }
     print(log_temp_dict)
-    with open (output_dir + "hdfs_log_templates.json", "w") as f:
+    with open (os.path.join(output_dir, "hdfs_log_templates.json"), "w") as f:
         json.dump(log_temp_dict, f)
 
 
@@ -32,8 +32,8 @@ def parser(input_dir, output_dir, log_file, log_format, type='drain'):
     if type == 'spell':
         tau        = 0.5  # Message type threshold (default: 0.5)
         regex      = [
-            "(/[-\w]+)+", #replace file path with *
-            "(?<=blk_)[-\d]+" #replace block_id with *
+            r"(/[-\w]+)+", #replace file path with *
+            r"(?<=blk_)[-\d]+" #replace block_id with *
 
         ]  # Regular expression list for optional preprocessing (default: [])
 
@@ -62,7 +62,7 @@ def hdfs_sampling(log_file, window='session'):
     df = pd.read_csv(log_file, engine='c',
             na_filter=False, memory_map=True, dtype={'Date':object, "Time": object})
 
-    with open(output_dir + "hdfs_log_templates.json", "r") as f:
+    with open(os.path.join(output_dir, "hdfs_log_templates.json"), "r") as f:
         event_num = json.load(f)
     df["EventId"] = df["EventId"].apply(lambda x: event_num.get(x, -1))
 
@@ -100,9 +100,9 @@ def generate_train_test(hdfs_sequence_file, n=None, ratio=0.3):
     test_normal = normal_seq.iloc[train_len:]
     test_abnormal = abnormal_seq
 
-    df_to_file(train, output_dir + "train")
-    df_to_file(test_normal, output_dir + "test_normal")
-    df_to_file(test_abnormal, output_dir + "test_abnormal")
+    df_to_file(train, os.path.join(output_dir, "train"))
+    df_to_file(test_normal, os.path.join(output_dir, "test_normal"))
+    df_to_file(test_abnormal, os.path.join(output_dir, "test_abnormal"))
     print("generate train test data done")
 
 

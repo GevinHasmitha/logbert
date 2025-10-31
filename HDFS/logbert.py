@@ -1,11 +1,6 @@
 import sys
-sys.path.append("../")
-sys.path.append("../../")
-
 import os
-dirname = os.path.dirname(__file__)
-filename = os.path.join(dirname, '../deeplog')
-
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import argparse
 import torch
@@ -16,11 +11,11 @@ from bert_pytorch.dataset.utils import seed_everything
 
 options = dict()
 options['device'] = 'cuda' if torch.cuda.is_available() else 'cpu'
-options["output_dir"] = "../output/hdfs/"
-options["model_dir"] = options["output_dir"] + "bert/"
-options["model_path"] = options["model_dir"] + "best_bert.pth"
-options["train_vocab"] = options["output_dir"] + "train"
-options["vocab_path"] = options["output_dir"] + "vocab.pkl"  # pickle file
+options["output_dir"] = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'output', 'hdfs')) + os.sep
+options["model_dir"] = os.path.join(options["output_dir"], "bert") + os.sep
+options["model_path"] = os.path.join(options["model_dir"], "best_bert.pth")
+options["train_vocab"] = os.path.join(options["output_dir"], "train")
+options["vocab_path"] = os.path.join(options["output_dir"], "vocab.pkl")  # pickle file
 
 options["window_size"] = 128
 options["adaptive_window"] = True
@@ -41,14 +36,14 @@ options["hypersphere_loss"] = True
 options["hypersphere_loss_test"] = False
 
 options["scale"] = None # MinMaxScaler()
-options["scale_path"] = options["model_dir"] + "scale.pkl"
+options["scale_path"] = os.path.join(options["model_dir"], "scale.pkl")
 
 # model
 options["hidden"] = 256 # embedding size
 options["layers"] = 4
 options["attn_heads"] = 4
 
-options["epochs"] = 200
+options["epochs"] = 3
 options["n_epochs_stop"] = 10
 options["batch_size"] = 32
 
