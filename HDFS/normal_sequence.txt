@@ -1,0 +1,20 @@
+2023-05-19 04:05:01 DEBUG BGP: bgp_neighbor_start_timer_cb: (default) Start timer fired every 5 secs for 223.0.0.6
+2023-05-19 04:05:01 DEBUG BGP: bgp_statechange: (default) BGP neighbor 223.0.0.6 state changed from: Idle to: Active
+2023-05-19 04:05:01 DEBUG BGP: bgp_resolve_nbr_nl_entry: (default) BGP neighbor 223.0.0.6 has local address set so ignoring NL interface check
+2023-05-19 04:05:01 DEBUG BGP: bgp_connect_neighbor: (default) Starting the connect process for nbr 223.0.0.6 in state Active with existing fd: -1, rd_bev null
+2023-05-19 04:05:01 DEBUG BGP: bgp_neighbor_set_socket_tos_options: (default) Setting tos options fd 700
+2023-05-19 04:05:06 DEBUG BGP: bgp_neighbor_set_socket_buf_options: (default) Setting socket buffer size options fd 700
+2023-05-19 04:05:01 DEBUG BGP: bgp_statechange: (default) BGP neighbor 223.0.0.6 state changed from: Active to: Connect
+2023-05-19 04:05:01 DEBUG BGP: bgp_connect_neighbor: (default) Connected to neighbor 223.0.0.6 in state Connect with fd 700 rd_bev not null wr_bev not null
+2023-05-19 04:05:06 DEBUG BGP: bgp_connect_neighbor_event_cb: (default) Incorrect bev ptr passed or an error 0x20 occurred for 223.0.0.6 - No route to host
+2023-05-19 04:05:06 DEBUG BGP: bgp_stop_neighbor: (default) Stopping Neighbor 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_kill_connect_timer: (default) Deleting Connect timer for 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_kill_hold_timer: (default) Deleting Hold timer for 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_kill_update_msg_timer: (default) Deleting Update In timer for 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_statechange: (default) BGP neighbor 223.0.0.6 state changed from: Connect to: Idle
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_schedule_start_timer: (default) Scheduling Start timer for 223.0.0.6 for 5 secs
+2023-05-19 04:05:06 DEBUG BGP: bgp_receive_message_cb: (vrf-1-BGP-Test) Incoming read request from 50.50.50.2 is 19 bytes
+2023-05-19 04:05:01 DEBUG BGP: bgp_receive_keepalive: (vrf-1-BGP-Test) Keepalive received from 50.50.50.2 of 19 length
+2023-05-19 04:05:06 DEBUG BGP: bgp_ka_timer_cb: (vrf-1-BGP-Test) Keepalive timer fired every 60 secs for 50.50.50.2 in state: Established
+2023-05-19 04:05:01 DEBUG BGP: bgp_send_keepalive: (vrf-1-BGP-Test) Sending keepalive to 50.50.50.2
+2023-05-19 04:05:06 DEBUG BGP: bgp_receive_message_cb: (vrf-1-BGP-Test) Incoming read request from 51.51.51.2 is 19 bytes

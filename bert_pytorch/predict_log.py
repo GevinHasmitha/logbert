@@ -18,9 +18,16 @@ def compute_anomaly(results, params, seq_threshold=0.5):
     is_time = params["is_time"]
     total_errors = 0
     for seq_res in results:
-        # label pairs as anomaly when over half of masked tokens are undetected
-        if (is_logkey and seq_res["undetected_tokens"] > seq_res["masked_tokens"] * seq_threshold) or \
-                (is_time and seq_res["num_error"]> seq_res["masked_tokens"] * seq_threshold) or \
+        # Skip sequences with no masked tokens
+        if seq_res["masked_tokens"] == 0:
+            continue
+            
+        # Calculate detection ratio (same as calculate_threshold.py)
+        detection_ratio = seq_res["undetected_tokens"] / seq_res["masked_tokens"]
+        
+        # Label as anomaly when detection ratio exceeds threshold
+        if (is_logkey and detection_ratio > seq_threshold) or \
+                (is_time and seq_res["num_error"] > seq_res["masked_tokens"] * seq_threshold) or \
                 (params["hypersphere_loss_test"] and seq_res["deepSVDD_label"]):
             total_errors += 1
     return total_errors
@@ -28,6 +35,11 @@ def compute_anomaly(results, params, seq_threshold=0.5):
 
 def find_best_threshold(test_normal_results, test_abnormal_results, params, th_range, seq_range):
     best_result = [0] * 9
+    
+    print("\nThreshold Search Results:")
+    print(f"{'Threshold':<12} {'TP':<6} {'TN':<6} {'FP':<6} {'FN':<6} {'P%':<8} {'R%':<8} {'F1%':<8}")
+    print("-" * 70)
+    
     for seq_th in seq_range:
         FP = compute_anomaly(test_normal_results, params, seq_th)
         TP = compute_anomaly(test_abnormal_results, params, seq_th)
@@ -37,12 +49,16 @@ def find_best_threshold(test_normal_results, test_abnormal_results, params, th_r
 
         TN = len(test_normal_results) - FP
         FN = len(test_abnormal_results) - TP
-        P = 100 * TP / (TP + FP)
-        R = 100 * TP / (TP + FN)
-        F1 = 2 * P * R / (P + R)
+        P = 100 * TP / (TP + FP) if (TP + FP) > 0 else 0
+        R = 100 * TP / (TP + FN) if (TP + FN) > 0 else 0
+        F1 = 2 * P * R / (P + R) if (P + R) > 0 else 0
+        
+        print(f"{seq_th:<12.2f} {TP:<6} {TN:<6} {FP:<6} {FN:<6} {P:<8.2f} {R:<8.2f} {F1:<8.2f}")
 
         if F1 > best_result[-1]:
             best_result = [0, seq_th, FP, TP, TN, FN, P, R, F1]
+    
+    print("-" * 70)
     return best_result
 
 
@@ -79,6 +95,8 @@ class Predictor():
         self.test_ratio = options["test_ratio"]
         self.mask_ratio = options["mask_ratio"]
         self.min_len=options["min_len"]
+        self.num_samples = options.get("num_samples", None)  # Limit number of samples for prediction
+        self.predict_file = options.get("predict_file", None)  # Specific file to predict on
 
     def detect_logkey_anomaly(self, masked_output, masked_label):
         num_undetected_tokens = 0
@@ -92,15 +110,19 @@ class Predictor():
         return num_undetected_tokens, [output_maskes, masked_label.cpu().numpy()]
 
     @staticmethod
-    def generate_test(output_dir, file_name, window_size, adaptive_window, seq_len, scale, min_len):
+    def generate_test(output_dir, file_name, window_size, adaptive_window, seq_len, scale, min_len, num_samples=None):
         """
+        :param num_samples: Maximum number of sequences to load (None = all)
         :return: log_seqs: num_samples x session(seq)_length, tim_seqs: num_samples x session_length
         """
         log_seqs = []
         tim_seqs = []
         with open(output_dir + file_name, "r") as f:
             for idx, line in tqdm(enumerate(f.readlines())):
-                #if idx > 40: break
+                # Limit number of samples if specified
+                if num_samples is not None and idx >= num_samples:
+                    break
+                    
                 log_seq, tim_seq = fixed_window(line, window_size,
                                                 adaptive_window=adaptive_window,
                                                 seq_len=seq_len, min_len=min_len)
@@ -144,7 +166,8 @@ class Predictor():
         output_results = []
         total_dist = []
         output_cls = []
-        logkey_test, time_test = self.generate_test(output_dir, file_name, self.window_size, self.adaptive_window, self.seq_len, scale, self.min_len)
+        logkey_test, time_test = self.generate_test(output_dir, file_name, self.window_size, self.adaptive_window, 
+                                                     self.seq_len, scale, self.min_len, self.num_samples)
 
         # use 1/10 test data
         if self.test_ratio != 1:
@@ -258,12 +281,26 @@ class Predictor():
             self.radius = center_dict["radius"]
             # self.center = self.center.view(1,-1)
 
+        # Determine which files to predict on
+        if self.predict_file == 'train':
+            print("train predicting (all sequences labeled as normal)")
+            test_normal_results, test_normal_errors = self.helper(model, self.output_dir, "train", vocab, scale, error_dict)
+            test_abnormal_results, test_abnormal_errors = [], []
+        elif self.predict_file == 'test_normal':
+            print("test_normal predicting only")
+            test_normal_results, test_normal_errors = self.helper(model, self.output_dir, "test_normal", vocab, scale, error_dict)
+            test_abnormal_results, test_abnormal_errors = [], []
+        elif self.predict_file == 'test_abnormal':
+            print("test_abnormal predicting only")
+            test_normal_results, test_normal_errors = [], []
+            test_abnormal_results, test_abnormal_errors = self.helper(model, self.output_dir, "test_abnormal", vocab, scale, error_dict)
+        else:
+            # Default: predict on both test files
+            print("test normal predicting")
+            test_normal_results, test_normal_errors = self.helper(model, self.output_dir, "test_normal", vocab, scale, error_dict)
 
-        print("test normal predicting")
-        test_normal_results, test_normal_errors = self.helper(model, self.output_dir, "test_normal", vocab, scale, error_dict)
-
-        print("test abnormal predicting")
-        test_abnormal_results, test_abnormal_errors = self.helper(model, self.output_dir, "test_abnormal", vocab, scale, error_dict)
+            print("test abnormal predicting")
+            test_abnormal_results, test_abnormal_errors = self.helper(model, self.output_dir, "test_abnormal", vocab, scale, error_dict)
 
         print("Saving test normal results")
         with open(self.model_dir + "test_normal_results", "wb") as f:
@@ -283,16 +320,80 @@ class Predictor():
 
         params = {"is_logkey": self.is_logkey, "is_time": self.is_time, "hypersphere_loss": self.hypersphere_loss,
                   "hypersphere_loss_test": self.hypersphere_loss_test}
-        best_th, best_seq_th, FP, TP, TN, FN, P, R, F1 = find_best_threshold(test_normal_results,
-                                                                            test_abnormal_results,
-                                                                            params=params,
-                                                                            th_range=np.arange(10),
-                                                                            seq_range=np.arange(0,1,0.1))
+        
+        # Hardcode threshold here (set to None to use auto search)
+        hardcoded_threshold = None  # Example: 0.5 to use fixed threshold
+        
+        if hardcoded_threshold is not None:
+            # Use hardcoded threshold
+            seq_th = hardcoded_threshold
+            FP = compute_anomaly(test_normal_results, params, seq_th)
+            TP = compute_anomaly(test_abnormal_results, params, seq_th)
+            TN = len(test_normal_results) - FP
+            FN = len(test_abnormal_results) - TP
+            P = 100 * TP / (TP + FP) if (TP + FP) > 0 else 0
+            R = 100 * TP / (TP + FN) if (TP + FN) > 0 else 0
+            F1 = 2 * P * R / (P + R) if (P + R) > 0 else 0
+            best_th, best_seq_th = 0, seq_th
+        else:
+            # Auto search for best threshold
+            best_th, best_seq_th, FP, TP, TN, FN, P, R, F1 = find_best_threshold(test_normal_results,
+                                                                                test_abnormal_results,
+                                                                                params=params,
+                                                                                th_range=np.arange(10),
+                                                                                seq_range=np.arange(0,1,0.1))
 
+        # Calculate additional metrics
+        # total_samples = TP + TN + FP + FN
+        # accuracy = 100 * (TP + TN) / total_samples if total_samples > 0 else 0
+        # specificity = 100 * TN / (TN + FP) if (TN + FP) > 0 else 0
+        # fpr = 100 * FP / (TN + FP) if (TN + FP) > 0 else 0
+        
+        # Print results to console
         print("best threshold: {}, best threshold ratio: {}".format(best_th, best_seq_th))
         print("TP: {}, TN: {}, FP: {}, FN: {}".format(TP, TN, FP, FN))
         print('Precision: {:.2f}%, Recall: {:.2f}%, F1-measure: {:.2f}%'.format(P, R, F1))
+        # print('Accuracy: {:.2f}%, Specificity: {:.2f}%, FPR: {:.2f}%'.format(accuracy, specificity, fpr))
         elapsed_time = time.time() - start_time
         print('elapsed_time: {}'.format(elapsed_time))
+        
+        # Save results to text file in HDFS/proof_plots folder
+        import os
+        hdfs_dir = os.path.abspath(os.path.join(self.output_dir, '..', '..', 'HDFS'))
+        proof_plots_dir = os.path.join(hdfs_dir, 'proof_plots')
+        os.makedirs(proof_plots_dir, exist_ok=True)
+        results_file = os.path.join(proof_plots_dir, "prediction_results.txt")
+        
+        with open(results_file, "w") as f:
+            f.write("=" * 80 + "\n")
+            f.write("LOGBERT PREDICTION RESULTS\n")
+            f.write("=" * 80 + "\n\n")
+            f.write("Test Data:\n")
+            f.write("  Normal sequences:    {}\n".format(len(test_normal_results)))
+            f.write("  Abnormal sequences:  {}\n".format(len(test_abnormal_results)))
+            f.write("\n")
+            f.write("Best Thresholds:\n")
+            f.write("  Threshold:           {}\n".format(best_th))
+            f.write("  Threshold ratio:     {}\n".format(best_seq_th))
+            f.write("\n")
+            f.write("Confusion Matrix:\n")
+            f.write("  True Positives (TP):  {}\n".format(TP))
+            f.write("  True Negatives (TN):  {}\n".format(TN))
+            f.write("  False Positives (FP): {}\n".format(FP))
+            f.write("  False Negatives (FN): {}\n".format(FN))
+            f.write("\n")
+            f.write("Performance Metrics:\n")
+            # f.write("  Accuracy:             {:.2f}%\n".format(accuracy))
+            f.write("  Precision:            {:.2f}%\n".format(P))
+            f.write("  Recall:               {:.2f}%\n".format(R))
+            f.write("  F1-measure:           {:.2f}%\n".format(F1))
+            # f.write("  Specificity (TNR):    {:.2f}%\n".format(specificity))
+            # f.write("  False Positive Rate:  {:.2f}%\n".format(fpr))
+            f.write("\n")
+            f.write("Execution Time:         {:.2f} seconds\n".format(elapsed_time))
+            f.write("=" * 80 + "\n")
+        
+        print("Results saved to: {}".format(results_file))
+
 
 

@@ -1,0 +1,20 @@
+2023-05-19 04:05:01 DEBUG BGP: xxxxxx
+2023-05-19 04:05:01 DEBUG BGP: bgp_statechange: (default) BGP neighbor 223.0.0.6 state changed from: Idle to: Active
+2023-05-19 04:05:01 DEBUG BGP: bgp_resolve_nbr_nl_entry: (default) BGP neighbor 223.0.0.6 has local address set so ignoring NL interface check
+2023-05-19 04:05:01 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:01 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:06 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:01 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:01 DEBUG BGP: bgp_connect_neighbor: (default) Connected to neighbor 223.0.0.6 in state Connect with fd 700 rd_bev not null wr_bev not null
+2023-05-19 04:05:06 DEBUG BGP: yujyujyu tjyjtyjto host
+2023-05-19 04:05:06 DEBUG BGP: bgp_stop_neighbor: (default) Stopping Neighbor 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_kill_connect_timer: (default) Deleting Connect timer for 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_kill_hold_timer: (default) Deleting Hold timer for 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_nbr_kill_update_msg_timer: (default) Deleting Update In timer for 223.0.0.6
+2023-05-19 04:05:06 DEBUG BGP: bgp_statechange: (default) BGP neighbor 223.0.0.6 state changed from: Connect to: Idle
+2023-05-19 04:05:06 DEBUG BGP: yujyujuy yujyujyu yujyujyujyuj
+2023-05-19 04:05:06 DEBUG BGP: bgp_receive_message_cb: (vrf-1-BGP-Test) Incoming read request from 50.50.50.2 is 19 bytes
+2023-05-19 04:05:01 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:01 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:06 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg
+2023-05-19 04:05:01 DEBUG BGP: rgtrgtr gtrgrtgtrg gtrgtrg

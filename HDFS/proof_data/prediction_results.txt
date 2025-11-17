@@ -1,0 +1,25 @@
+================================================================================
+LOGBERT PREDICTION RESULTS
+================================================================================
+
+Test Data:
+  Normal sequences:    893
+  Abnormal sequences:  31606
+
+Best Thresholds:
+  Threshold:           0
+  Threshold ratio:     0.30000000000000004
+
+Confusion Matrix:
+  True Positives (TP):  30924
+  True Negatives (TN):  877
+  False Positives (FP): 16
+  False Negatives (FN): 682
+
+Performance Metrics:
+  Precision:            99.95%
+  Recall:               97.84%
+  F1-measure:           98.88%
+
+Execution Time:         101.45 seconds
+================================================================================

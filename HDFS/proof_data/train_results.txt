@@ -1,0 +1,35 @@
+================================================================================
+LOGBERT CONFIGURATION
+================================================================================
+Device:              CPU
+Features:
+  - LogKey:          True
+  - Time:            False
+Mask Ratio:          20%
+Model Architecture:  hidden=256, layers=4, heads=4
+Training Setup:      batch_size=32, epochs=25, lr=0.001
+Sequence Length:     512
+================================================================================
+
+arguments Namespace(mode='train')
+Save options parameters
+Loading vocab D:\LOGBERT_arrcus\logbert_arrcus\logbert\output\hdfs\vocab.pkl
+vocab Size:  436
+
+Loading Train Dataset
+before filtering short session
+train size  7230
+valid size  803
+========================================
+100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████| 8033/8033 [00:00<00:00, 82459.44it/s] 
+========================================
+Num of train seqs 7230
+Num of valid seqs 803
+========================================
+
+Loading valid Dataset
+Creating Dataloader
+Building BERT model
+Creating BERT Trainer
+Total Parameters: 2333621
+Training Start

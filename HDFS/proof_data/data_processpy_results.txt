@@ -1,0 +1,55 @@
+================================================================================
+FETCHING NORMAL DATA (2023-02-25 to 2023-09-23)
+================================================================================
+Executing ClickHouse query...
+Fetched 178523 normal logs
+
+Normal logs by level:
+  DEBUG: 169084
+  INFO: 8601
+  ERROR: 831
+  WARN: 7
+Temporary log file created with 178523 lines
+Parsing file: d:\LOGBERT_arrcus\logbert_arrcus\logbert\output\hdfs\temp_input\HDFS_normal.log
+Total size after encoding is 178523 178523
+Parsing done. [Time taken: 0:00:16.599104]
+Cleaned up temporary directory
+Loading d:\LOGBERT_arrcus\logbert_arrcus\logbert\output\hdfs\HDFS_normal.log_structured.csv
+Creating fixed-size sequences with window_size=20, label=0
+Created 8926 sequences of 20 events each
+Normal sequences: 8926
+
+================================================================================
+FETCHING ABNORMAL DATA (2023-09-29 to 2023-10-13)
+================================================================================
+Executing ClickHouse query...
+Fetched 632125 abnormal logs
+Temporary log file created with 632125 lines
+Parsing file: d:\LOGBERT_arrcus\logbert_arrcus\logbert\output\hdfs\temp_input\HDFS_abnormal.log
+Total size after encoding is 632125 632125
+Parsing done. [Time taken: 0:00:38.745934]
+Cleaned up temporary directory
+
+Abnormal logs by level:
+  INFO: 319231
+  ERROR: 312865
+  WARN: 17
+  DEBUG: 12
+Loading d:\LOGBERT_arrcus\logbert_arrcus\logbert\output\hdfs\HDFS_abnormal.log_structured.csv
+Creating fixed-size sequences with window_size=20, label=1
+Created 31606 sequences of 20 events each
+Abnormal sequences: 31606
+
+Total sequences: 40532 (Normal: 8926, Abnormal: 31606)
+Using Label column from sliding window (ERROR-based detection)
+Normal sequences: 8926, Abnormal sequences (with ERROR): 31606
+Training size: 8033 (90% of normal)
+Validation size: 893 (10% of normal)
+
+Created splits:
+  - train: 8033 normal sequences
+  - test_normal: 893 normal sequences
+  - test_abnormal: 31606 abnormal sequences
+
+Total test set: 32499 sequences
+generate train test data done

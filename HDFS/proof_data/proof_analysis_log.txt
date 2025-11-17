@@ -1,0 +1,113 @@
+
+================================================================================
+ PROVING LOGBERT IS CHEATING BY DETECTING -1 TOKENS
+================================================================================
+
+ Loading model and vocabulary...
+ Model and vocab loaded (vocab size: 421)
+
+ Loading test data...
+
+  Using sample of data for faster analysis...
+ Loaded 2678 normal + 51844 abnormal = 54522 total
+
+ Running model inference (this may take a few minutes)...
+   Using detection threshold: 0.3, mask ratio: 0.2
+ Inference complete
+
+================================================================================
+ STARTING PROOF ANALYSIS
+================================================================================
+
+================================================================================
+ PROOF #1: CORRELATION BETWEEN -1 AND ANOMALY LABEL
+================================================================================
+
+ Simple Rule: 'Has -1 → Anomaly' Accuracy = 99.32%
+   (Without any ML, just checking for -1 gives 99.32% accuracy!)
+
+ Contingency Table:
+   
+                     Normal    Anomaly  
+   
+    No -1 tokens        2678       371  
+    Has -1 tokens          0     51473  
+   
+
+ Pearson Correlation: 0.9338 (p-value: 0.00e+00)
+    EXTREMELY STRONG CORRELATION! Model can 'cheat' by just checking -1!
+
+================================================================================
+ PROOF #2: MODEL PERFORMANCE WITH vs WITHOUT -1
+================================================================================
+
+ Sequences WITH -1 tokens (n=51473):
+   Accuracy:  98.43%
+   Precision: 100.00%
+   Recall:    98.43%
+   F1 Score:  99.21%
+
+ Sequences WITHOUT -1 tokens (n=3049):
+   Accuracy:  86.42%
+   Precision: 15.87%
+   Recall:    2.70%
+   F1 Score:  4.61%
+
+ Interpretation:
+    Model performs 94.6% better on sequences with -1!
+   This proves it's using -1 as a shortcut, not learning patterns!
+
+================================================================================
+ PROOF #3: DETECTION RATIO DISTRIBUTIONS
+================================================================================
+
+ Detection Ratios for sequences WITH -1:
+   Mean:   0.9838
+   Median: 1.0000
+   Std:    0.1251
+
+ Detection Ratios for sequences WITHOUT -1:
+   Mean:   0.0158
+   Median: 0.0000
+   Std:    0.0913
+
+ Mean difference: 0.9680
+    HUGE gap! Sequences with -1 have much higher detection ratios!
+   Model flags -1 as anomalous automatically!
+
+================================================================================
+ GENERATING VISUALIZATIONS
+================================================================================
+
+ Saved: D:\LOGBERT_arrcus\logbert_arrcus\logbert\HDFS\proof_plots/proof_detection_ratios.png
+ Saved: D:\LOGBERT_arrcus\logbert_arrcus\logbert\HDFS\proof_plots/proof_smoking_gun.png
+
+================================================================================
+ SUMMARY: PROOF OF CHEATING
+================================================================================
+
+1⃣  Simple Rule Accuracy: 99.32%
+   Just checking 'has -1 → anomaly' gives 99.32% accuracy without ML!
+
+2⃣  Correlation: 0.9338
+    EXTREMELY HIGH! The -1 token is basically the label itself!
+
+3⃣  Model F1 with -1: 99.21%
+   Model F1 without -1: 4.61%
+   Difference: 94.60%
+
+4⃣  Mean detection ratio with -1: 0.9838
+   Mean detection ratio without -1: 0.0158
+   Difference: 0.9680
+
+================================================================================
+ CONCLUSION
+================================================================================
+The model is NOT learning anomalous log patterns.
+It's simply flagging sequences with -1 tokens (unknown events).
+This is DATA LEAKAGE - the feature (-1) correlates perfectly with the label.
+High metrics are meaningless for real-world anomaly detection!
+================================================================================
+
+ Analysis complete! Check ./proof_plots/ for visualizations.
+ Full analysis log saved to: D:\LOGBERT_arrcus\logbert_arrcus\logbert\HDFS\proof_data\proof_analysis_log.txt
